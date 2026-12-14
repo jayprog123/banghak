@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="방학 한 장"><meta name="theme-color" content="#2fd68f"><title>방학 한 장</title><meta name="claude:search" content="하루를 오전, 오후1, 오후2, 저녁 네 칸으로 나눠 할 일을 적고 동그라미로 체크하는 방학용 하루 계획표입니다. 방학 기간 평일에 나오는 매일 루틴과 종일·오전·오후·저녁으로 나눈 일정을 넣고, 오늘 좋았던 일을 한 줄 남깁니다. 달력에는 새싹 도장과 나무 도장이 쌓입니다. 휴대폰용 방학 생활계획표, 습관 체크리스트, 간단한 플래너."><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style id="css">
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1210);--card:light-dark(#ffffff,#181d1a);--ink:light-dark(#0f1a14,#f1f4f2);--mute:light-dark(#66737b,#94a09a);--line:light-dark(#e6eaee,#2a312d);--soft:light-dark(#f1f4f7,#222924);--g:#10b267;--g2:light-dark(#dcf8e9,#173322);--red:#ff4d5a;--am:#d97706;--p1:#0c9f5c;--p2:#1b6fe0;--ev:#7c4ddb;--amb:light-dark(#fff0bd,#3a2f10);--p1b:light-dark(#cff6df,#113323);--p2b:light-dark(#d6eaff,#112a45);--evb:light-dark(#eae0ff,#2a1f4a);--lnb:light-dark(#ffe3ec,#3a1a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e1210);--card:light-dark(#ffffff,#181d1a);--ink:light-dark(#0f1a14,#f1f4f2);--mute:light-dark(#66737b,#94a09a);--line:light-dark(#e6eaee,#2a312d);--soft:light-dark(#f1f4f7,#222924);--g:#10b267;--g2:light-dark(#dcf8e9,#173322);--red:#ff4d5a;--am:#d97706;--p1:#0c9f5c;--p2:#1b6fe0;--ev:#7c4ddb;--amb:light-dark(#fff0bd,#3a2f10);--p1b:light-dark(#cff6df,#113323);--p2b:light-dark(#d6eaff,#112a45);--evb:light-dark(#eae0ff,#2a1f4a);--lnb:light-dark(#ffe3ec,#3a1a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;padding:0}
@@ -321,7 +321,7 @@ $('cal').addEventListener('change',e=>{
 });
 
 render();
-const APP_V='1';
+const APP_V='2';
 function chkV(){if(C||location.protocol!=='https:')return;fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(x=>x.text()).then(h=>{const m=h.match(/const APP_V='(\d+)'/);if(m&&m[1]!==APP_V&&!busy())location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})}
 chkV();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkV()});
 }
