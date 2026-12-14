@@ -181,12 +181,22 @@ function dayView(){
   if(n&&!all){
     if(cur<S.start)note='매일 루틴 '+n+'개는 방학이 시작되는 '+fmtS(S.start)+'부터 평일에 나와요';
     else if(cur>S.end)note='방학이 끝나서 매일 루틴은 나오지 않아요';
-    else if(HOL[cur])note=HOL[cur]+'이라 매일 루틴은 쉬어요';
-    else if(isWE(cur))note='주말이라 매일 루틴은 쉬어요';
+    else if(HOL[cur])note=HOL[cur]+'이라 매일 루틴은 쉬어요. 하고 싶은 일만 적어요';
+    else if(isWE(cur))note='주말이라 매일 루틴은 쉬어요. 하고 싶은 일만 적어요';
   }
   let top=E.filter(e=>e.part==='all').map(e=>'<button class="ev" data-v="'+esc(e.id)+'"><b>종일 일정</b>'+esc(e.text)+'</button>').join('');
   if(all)top+='<p class="note">종일 일정이 있어서 매일 루틴은 쉬어요</p>';
   top+='<div class="top"><button class="add" data-v="new">+ 이날 일정 넣기</button></div>'+(note?'<p class="note">'+note+'</p>':'');
+  const free=isWE(cur)||!!HOL[cur];
+  const card=(id,nm,c,xs,er,max)=>'<section class="slot" style="--c:var('+c+');--cb:var('+c+'b)"><h2>'+nm+'</h2>'+er+xs.map(x=>{
+      const d=!!dn[x.id];
+      return '<div class="it"><button class="tx'+(d?' d':'')+'" data-e="'+esc(x.id)+'">'+esc(x.text)+(x.rt?'<span class="chip">매일</span>':'')+'</button><button class="ck'+(d?' d':'')+'" data-c="'+esc(x.id)+'" aria-pressed="'+d+'" aria-label="'+esc(x.text)+' 했어요"><i></i></button></div>';
+    }).join('')+(xs.length<max?'<button class="add" data-a="'+id+'">+ 할 일 적기</button>':'')+'</section>';
+  if(free){
+    const er=E.filter(e=>e.part!=='all').map(e=>'<button class="evr" data-v="'+esc(e.id)+'"><b>'+PART[e.part][0]+' 일정</b>'+esc(e.text)+'</button>').join('');
+    $('day').innerHTML=top+card('free','할 일','--p1',a,er,10)+'<div class="line"><label for="ln">'+(cur===today()?'오늘 좋았던 일':'이날 좋았던 일')+'</label><input id="ln" type="text" maxlength="80" autocomplete="off" placeholder="한 줄로 남겨 보세요" value="'+esc(gd(cur).line||'')+'"></div>';
+    return;
+  }
   const html=SL.map(([id,nm,c])=>{
     const xs=a.filter(x=>x.slot===id);
     const er=E.filter(e=>e.part!=='all'&&PART[e.part][1].includes(id)).map(e=>'<button class="evr" data-v="'+esc(e.id)+'"><b>'+PART[e.part][0]+' 일정</b>'+esc(e.text)+'</button>').join('');
@@ -228,13 +238,14 @@ function calView(){
 function render(){document.body.classList.toggle('cv',calOn);head();calOn?calView():dayView()}
 
 /* 시트 */
-const slotName=id=>(SL.find(s=>s[0]===id)||['',''])[1];
+const slotName=id=>id==='free'?'할 일':(SL.find(s=>s[0]===id)||['',''])[1];
 let ctx=null;
 function openSheet(html,c,focus){ctx=c;sh.innerHTML=html;ov.classList.add('on');if(focus){const i=$('ti');if(i)i.focus()}}
 function closeSheet(){ov.classList.remove('on');ctx=null;sh.innerHTML='';if(pt)sched(800)}
 function openAdd(slot){
-  if(list(cur).filter(x=>x.slot===slot).length>=3)return;
-  openSheet('<h3>'+slotName(slot)+'에 할 일 적기</h3><form id="f"><input type="text" id="ti" maxlength="40" autocomplete="off" placeholder="예: 영어 단어 20개" required><label class="tg"><input type="checkbox" id="rt"> 매일 하는 루틴으로 넣기</label><button class="bt">넣기</button><button type="button" class="bt s" data-x="1">닫기</button></form>',{m:'add',slot:slot},true);
+  const fr=slot==='free';
+  if(fr?list(cur).length>=10:list(cur).filter(x=>x.slot===slot).length>=3)return;
+  openSheet('<h3>'+(fr?'할 일 적기':slotName(slot)+'에 할 일 적기')+'</h3><form id="f"><input type="text" id="ti" maxlength="40" autocomplete="off" placeholder="예: 영어 단어 20개" required>'+(fr?'':'<label class="tg"><input type="checkbox" id="rt"> 매일 하는 루틴으로 넣기</label>')+'<button class="bt">넣기</button><button type="button" class="bt s" data-x="1">닫기</button></form>',{m:'add',slot:slot},true);
 }
 function openEdit(id){
   const x=list(cur).find(y=>y.id===id);if(!x)return;
@@ -255,7 +266,7 @@ sh.addEventListener('submit',e=>{
     else{const x=md(ctx.k).evs.find(y=>y.id===ctx.id);if(x){x.text=v;x.part=pt}}
   }
   else if(ctx.m==='add'){
-    if($('rt').checked)S.routines.push({id:uid(),slot:ctx.slot,text:v,from:cur});
+    if($('rt')&&$('rt').checked)S.routines.push({id:uid(),slot:ctx.slot,text:v,from:cur});
     else md(cur).items.push({id:uid(),slot:ctx.slot,text:v});
   }else if(ctx.rt){const r=S.routines.find(y=>y.id===ctx.id);if(r)r.text=v}
   else{const it=md(cur).items.find(y=>y.id===ctx.id);if(it)it.text=v}
@@ -321,7 +332,7 @@ $('cal').addEventListener('change',e=>{
 });
 
 render();
-const APP_V='2';
+const APP_V='3';
 function chkV(){if(C||location.protocol!=='https:')return;fetch('./index.html?t='+Date.now(),{cache:'no-store'}).then(x=>x.text()).then(h=>{const m=h.match(/const APP_V='(\d+)'/);if(m&&m[1]!==APP_V&&!busy())location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(()=>{})}
 chkV();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkV()});
 }
